@@ -7,7 +7,9 @@
 #    avinstallera.cmd    tar bort Kursappen
 #
 #  Kursappen körs med Python direkt från repomappen, så när läraren
-#  uppdaterar den (git pull) startar den om av sig själv.
+#  uppdaterar den (git pull) startar den om av sig själv. Python behöver
+#  inte vara installerat: kursens egen Python hämtas till
+#  %LOCALAPPDATA%\KursappenDocker\python första gången.
 # =========================================================================
 param([switch]$Avinstallera)
 
@@ -35,31 +37,60 @@ Write-Host ""
 if ($Avinstallera) {
     Stoppa-App
     $genvagar | Where-Object { Test-Path $_ } | Remove-Item
+    $pyMapp = Join-Path $env:LOCALAPPDATA 'KursappenDocker\python'
+    $anvandarPath = [Environment]::GetEnvironmentVariable('Path', 'User')
+    if ($anvandarPath) {
+        [Environment]::SetEnvironmentVariable('Path', (($anvandarPath -split ';') | Where-Object { $_ -and $_ -ne $pyMapp }) -join ';', 'User')
+    }
+    if (Test-Path $pyMapp) { Remove-Item $pyMapp -Recurse -Force }
     Write-Host "$namn är avinstallerad. Dina filer och commits påverkas inte." -ForegroundColor Green
     exit 0
 }
 
-# 1. Finns Python 3.10 eller senare?
-$python = $null
-foreach ($kandidat in @(@('py', '-3'), @('python'), @('python3'))) {
-    if (-not (Get-Command $kandidat[0] -ErrorAction SilentlyContinue)) { continue }
+# 1. Kursens egen Python. Hämtas en gång till din profil: ingen installation och inga administratörsrättigheter.
+#    Alla elever får samma version, oavsett vad som redan finns på datorn.
+$pyVersion = '3.13.1'
+$pyMapp = Join-Path $env:LOCALAPPDATA 'KursappenDocker\python'
+$python = Join-Path $pyMapp 'python.exe'
+if (-not (Test-Path $python)) {
+    $arkitektur = if ($env:PROCESSOR_ARCHITECTURE -eq 'ARM64') { 'arm64' } else { 'amd64' }
+    $url = "https://www.python.org/ftp/python/$pyVersion/python-$pyVersion-embed-$arkitektur.zip"
+    $zip = Join-Path $env:TEMP "python-$pyVersion-embed.zip"
+    Write-Host "Hämtar Python $pyVersion (ungefär 10 MB, görs en gång) ..."
     try {
-        $argument = @($kandidat | Select-Object -Skip 1) + @('-c', 'import sys; print(sys.executable if sys.version_info >= (3, 10) else "")')
-        $sokvag = (& $kandidat[0] @argument 2>$null | Select-Object -Last 1)
-        if ($sokvag -and (Test-Path $sokvag)) { $python = $sokvag; break }
+        [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+        $ProgressPreference = 'SilentlyContinue'
+        Invoke-WebRequest -Uri $url -OutFile $zip -UseBasicParsing -ErrorAction Stop
+        if (Test-Path $pyMapp) { Remove-Item $pyMapp -Recurse -Force }
+        New-Item -ItemType Directory -Force -Path $pyMapp | Out-Null
+        Expand-Archive $zip -DestinationPath $pyMapp -Force -ErrorAction Stop
+        Remove-Item $zip -Force
     } catch {
-        # t.ex. Microsoft Store-genvägen som inte är riktig Python
+        Write-Host "Kunde inte hämta Python från python.org: $($_.Exception.Message)" -ForegroundColor Red
+        Write-Host "Är datorn ansluten till internet? Stoppar skolans nät python.org, be läraren om hjälp."
+        exit 1
     }
 }
-if (-not $python) {
-    Write-Host "Hittar inte Python 3.10 eller senare. Installera Python först:" -ForegroundColor Red
-    Write-Host "  winget install Python.Python.3.13"
-    Write-Host "eller från python.org (kryssa i 'Add python.exe to PATH'). Starta sedan om PowerShell och kör installera.cmd igen."
+& $python -c "import http.server, json, socket, subprocess, webbrowser; print('Python fungerar')"
+if ($LASTEXITCODE -ne 0) {
+    Write-Host "Python startade inte. Ta bort mappen $pyMapp och kör installera.cmd igen." -ForegroundColor Red
     exit 1
 }
-$pythonw = Join-Path (Split-Path $python) 'pythonw.exe'
-if (-not (Test-Path $pythonw)) { $pythonw = $python }
+$pythonw = Join-Path $pyMapp 'pythonw.exe'
 Write-Host "Python: $python"
+
+# Så att du kan skriva "python" i nya PowerShell-fönster (övning 17-19), om ingen annan Python finns.
+# Läggs först i din egen PATH (inte datorns), före Microsoft Store-genvägen som bara öppnar Store.
+$annanPython = Get-Command python.exe -All -ErrorAction SilentlyContinue |
+    Where-Object { $_.Source -notlike '*\WindowsApps\*' -and $_.Source -ne $python }
+if (-not $annanPython) {
+    $anvandarPath = [Environment]::GetEnvironmentVariable('Path', 'User')
+    if (-not $anvandarPath) { $anvandarPath = '' }
+    if (($anvandarPath -split ';') -notcontains $pyMapp) {
+        [Environment]::SetEnvironmentVariable('Path', ($pyMapp + ';' + $anvandarPath).TrimEnd(';'), 'User')
+        Write-Host "Kommandot python finns nu i nya PowerShell-fönster."
+    }
+}
 
 # 2. Är Docker igång?
 docker version --format '{{.Server.Version}}' *> $null

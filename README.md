@@ -19,10 +19,11 @@ Gör stegen **i ordning**, en gång. Det tar ungefär 20 minuter. Fastnar du, se
 | Ett **GitHub-konto** | github.com → *Sign up* | – |
 | **Git** | git-scm.com/downloads (eller `winget install Git.Git`) | `git --version` |
 | **Docker Desktop** | docker.com/products/docker-desktop | `docker version` ska visa både *Client* och *Server* |
-| **Python 3.10 eller senare** (för Kursappen) | `winget install Python.Python.3.13`, eller python.org (kryssa i *Add python.exe to PATH*) | `py --version` eller `python --version` |
 | **VS Code** | code.visualstudio.com | – |
 
 Öppna **PowerShell**: tryck på Windows-tangenten, skriv `powershell` och tryck Enter.
+
+Python behöver du inte installera. `installera.cmd` (steg 6) hämtar kursens egen Python.
 
 > **Docker Desktop måste vara igång** när du arbetar. Valen i aktivitetsfältet ska vara stilla (inte animerad).
 
@@ -73,7 +74,8 @@ git config --global user.email "din-epost@exempel.se"
 ### Steg 6: Installera Kursappen
 
 Dubbelklicka på **`installera.cmd`** i repomappen (eller skriv `.\installera.cmd` i PowerShell).
-Första gången tar det någon minut. Då får du programmet **Kursappen Docker** i Start-menyn och på skrivbordet,
+Första gången tar det någon minut: den hämtar kursens egen Python (ungefär 10 MB, utan installation och utan
+administratörsrättigheter) och förbereder kontrollerna. Då får du programmet **Kursappen Docker** i Start-menyn och på skrivbordet,
 och den öppnas på **http://localhost:5283**.
 
 Kursappen kontrollerar dina övningar **varje gång du sparar**, hittar lärarpanelen i klassrummet av sig själv
@@ -99,7 +101,8 @@ code .
 | Docker Desktop vill ha WSL | Följ instruktionen i Docker Desktop, eller kör `wsl --install` som administratör och starta om datorn |
 | `git push` ger `403`, eller Kursappen visar en röd ruta om lärarens repo | Du har klonat lärarens repo i stället för din fork. Ditt arbete finns kvar. Koppla om (byt `DITT-NAMN`):<br>`git remote set-url origin https://github.com/DITT-NAMN/learn-docker-with-oskar.git`<br>`git remote add upstream https://github.com/OskarRayFrayssinet/learn-docker-with-oskar.git`<br>`git push -u origin main` |
 | `git push` nämner `workflow` och `scope` | Logga in igen: `cmdkey /delete:git:https://github.com` och sedan `git push`. Välj inloggning i webbläsaren |
-| `installera.cmd` hittar inte Python | Installera Python (steg 0), **starta om PowerShell** och kör `installera.cmd` igen |
+| `installera.cmd`: *Kunde inte hämta Python* | Datorn behöver internet första gången. Stoppar skolans nät python.org: visa läraren |
+| `python` känns inte igen (övning 17–19) | Öppna ett **nytt** PowerShell-fönster efter `installera.cmd` |
 | Kursappen öppnas inte | Starta den med `.\dashboard.cmd`. Då syns ett fönster med felet |
 | Grönt i Kursappen men rött på GitHub | Har du sparat alla filer och gjort `git add .` innan commit? Kör `git status` |
 | Kursappen säger *Docker svarar inte* | Starta Docker Desktop. Kursappen fortsätter av sig själv |

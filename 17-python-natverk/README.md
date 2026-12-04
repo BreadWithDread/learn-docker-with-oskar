@@ -3,7 +3,8 @@
 **Läs först:** [Guide: Python för nätverk](../guider/python-natverk.md)
 **Bra att ha gjort:** övning 03 (subnät) och 04 (portar och protokoll). Nu gör du samma saker i kod.
 
-Du har redan Python installerat (Kursappen använder det). Här skriver du funktioner som räknar på adresser,
+Python fick du när du körde `installera.cmd` (Kursappen använder det). Säger PowerShell att `python` inte finns:
+öppna ett nytt PowerShell-fönster. Här skriver du funktioner som räknar på adresser,
 pratar med nätverket och till sist en egen **server** som körs i en container.
 
 ```

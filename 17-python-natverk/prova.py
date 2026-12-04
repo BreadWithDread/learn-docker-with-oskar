@@ -2,6 +2,12 @@
 
 Raden visar ditt svar och vad det ska bli. Ändra gärna och prova egna värden längst ner.
 """
+import os
+import sys
+
+# Hitta filerna i den här mappen, även med kursens egen Python
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
 import natverk
 
 TESTER = [
