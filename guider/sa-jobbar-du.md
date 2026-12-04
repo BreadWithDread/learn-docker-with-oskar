@@ -59,7 +59,7 @@ Första gången en övning med en ny image kontrolleras tar det längre tid, eft
 
 1. Starta **Docker Desktop** och **Kursappen Docker** från Start-menyn.
 2. Öppna PowerShell i repomappen: `cd C:\github-repos\learn-docker-with-oskar`
-3. Hämta nytt från läraren: `git pull --no-rebase --no-edit upstream main`
+3. Hämta nytt från läraren: `.\uppdatera.cmd` (använd inte Sync fork på GitHub)
 4. Läs **guiden** som övningen hänvisar till, sedan övningens **README**.
 5. Gör uppgifterna. Spara. Titta i Kursappen.
 6. Testa själv: `.\testa.cmd 05` (byt 05 mot övningens nummer). Samma kontroller som autorättningen.

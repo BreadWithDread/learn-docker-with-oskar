@@ -121,7 +121,7 @@ code .
 
 ```powershell
 cd C:\github-repos\learn-docker-with-oskar
-git pull --no-rebase --no-edit upstream main    # 1. hämta nytt från läraren
+.\uppdatera.cmd                                 # 1. hämta nytt från läraren
 code .                                          # 2. öppna i VS Code
 # ... jobba, Kursappen (http://localhost:5283) visar dina resultat när du sparar ...
 .\testa.cmd 05                                  # 3. testa själv innan du pushar
@@ -216,13 +216,27 @@ git fetch upstream
 git log --oneline HEAD..upstream/main
 ```
 
-**Hämta:** committa ditt eget arbete först.
+**Hämta:** kör i repomappen
 
 ```powershell
-git add .
-git commit -m "Mitt arbete"
-git pull --no-rebase --no-edit upstream main
-git push
+.\uppdatera.cmd
 ```
 
-Kursappen startar om av sig själv om läraren har uppdaterat den. Står det `CONFLICT`: räck upp handen.
+Skriptet sparar ditt arbete (commit), hämtar lärarens ändringar, slår ihop och pushar. Har både du och läraren ändrat
+samma rader, t.ex. i `svar.txt` eller `slutsatser.md`, **behålls dina rader**, så det blir aldrig `CONFLICT`.
+Har du fastnat i en gammal konflikt avbryter skriptet den först. Kursappen startar om av sig själv om läraren har uppdaterat den.
+
+> ⚠️ **Använd inte knappen Sync fork på GitHub.** Har både du och läraren ändrat samma fil erbjuder den
+> *Discard commits* (raderar ditt arbete) eller *Open pull request* (skickar dina svar till läraren). Tryck på ingen av dem.
+> Kör `.\uppdatera.cmd` i stället.
+
+<details><summary>Samma sak för hand</summary>
+
+```powershell
+git merge --abort                                         # bara om du har fastnat i en konflikt
+git add .
+git commit -m "Mitt arbete"
+git pull --no-rebase --no-edit -X ours upstream main      # -X ours: dina rader vinner vid krock
+git push
+```
+</details>

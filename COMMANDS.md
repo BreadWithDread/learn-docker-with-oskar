@@ -98,7 +98,9 @@ docker rm namnpåcontainer
 | `.\avinstallera.cmd` | Ta bort Kursappen (din kod påverkas inte) |
 | `git status` | Vad har ändrats? |
 | `git add .` → `git commit -m "..."` → `git push` | Spara och skicka in |
-| `git pull --no-rebase --no-edit upstream main` | Hämta nytt från läraren |
+| `.\uppdatera.cmd` | Hämta nytt från läraren, dina svar vinner vid krock |
+| `git pull --no-rebase --no-edit -X ours upstream main` | Samma sak för hand |
+| `git merge --abort` | Avbryt en merge som har fastnat i `CONFLICT` |
 
 ## Python
 
