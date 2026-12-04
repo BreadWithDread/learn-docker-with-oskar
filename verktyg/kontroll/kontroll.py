@@ -67,6 +67,7 @@ class Ovning:
         annars får den "Uppgift <nummer> · ". ordning: i vilken ordning de visas (samma som i README)."""
         self.nr = nr
         self.ordning = ordning
+        Ovning.senaste = self
         self.mapp = os.path.join(ROT, OVNINGAR[nr][0])
         self.titlar = uppgifter
         self.resultat = {i: (False, "Inte gjord än.") for i in range(1, len(uppgifter) + 1)}
@@ -102,6 +103,43 @@ def fraga(o, uppgift, svarsnr, svar, test, ledtrad):
         o.satt(uppgift, False, f"Fråga {svarsnr} i svar.txt är inte besvarad.")
     else:
         o.satt(uppgift, test(text), ledtrad)
+
+
+BILDTYPER = (".png", ".jpg", ".jpeg", ".gif", ".webp")
+MAX_BILD_MB = 5
+
+
+def ar_bild(sokvag):
+    try:
+        with open(sokvag, "rb") as f:
+            borjan = f.read(12)
+    except OSError:
+        return False
+    return (borjan.startswith(b"\x89PNG") or borjan.startswith(b"\xff\xd8") or borjan.startswith(b"GIF8")
+            or (borjan.startswith(b"RIFF") and borjan[8:12] == b"WEBP"))
+
+
+def bildfel(mapp, namn):
+    """Finns <mapp>/bilder/<namn>.png (eller .jpg ...) och är det en riktig bild? Ger None, eller vad som är fel."""
+    bildmapp = os.path.join(mapp, "bilder")
+    relativ = os.path.relpath(os.path.join(bildmapp, namn), ROT).replace(os.sep, "/")
+    traffar = [os.path.join(bildmapp, namn + typ) for typ in BILDTYPER if os.path.isfile(os.path.join(bildmapp, namn + typ))]
+    if not traffar:
+        liknande = sorted(f for f in (os.listdir(bildmapp) if os.path.isdir(bildmapp) else []) if not f.lower().endswith(".md"))
+        tips = f" I mappen finns: {', '.join(liknande[:5])}. Stämmer namnet exakt?" if liknande else ""
+        return f"Spara bilden som {relativ}.png (eller .jpg).{tips}"
+    fil = traffar[0]
+    if not ar_bild(fil):
+        return f"{os.path.basename(fil)} är ingen bild. Spara den som .png eller .jpg från Klippverktyget."
+    if os.path.getsize(fil) > MAX_BILD_MB * 1024 * 1024:
+        return f"{os.path.basename(fil)} är större än {MAX_BILD_MB} MB. Spara den som .jpg, eller ta ett mindre skärmklipp."
+    return None
+
+
+def bild(o, uppgift, mapp, namn):
+    fel = bildfel(mapp, namn)
+    o.satt(uppgift, fel is None, fel or "")
+    return fel is None
 
 
 def innehaller(*ord):
@@ -534,6 +572,8 @@ def kontroll_11():
         "Fråga 2 · Varför containern utanför nätverket inte hittar klient1",
         "Fråga 3 · Statuskoden direkt mot servern",
         "Fråga 4 · Statuskoden när proxy_pass har fel port",
+        "Bild: WebSocket-anslutningen (chattövning 2)",
+        "Bild: meddelandets väg (chattövning 2)",
     ])
     index = las_fil(CHATT, "klient", "index.html") or ""
     h1 = re.search(r"<h1[^>]*>(.*?)</h1>", index, re.S | re.I)
@@ -546,6 +586,8 @@ def kontroll_11():
     fraga(o, 11, 2, s, nagot_av("nätverk", "natverk", "network"), "Tänk på vilket nätverk containrarna ligger i.")
     fraga(o, 12, 3, s, nagot_av("426"), "Skriv statuskoden (tre siffror).")
     fraga(o, 13, 4, s, nagot_av("502"), "Skriv statuskoden (tre siffror).")
+    bild(o, 14, os.path.join(ROT, OVNINGAR["11"][0]), "chattovning-02-websocket")
+    bild(o, 15, os.path.join(ROT, OVNINGAR["11"][0]), "chattovning-02-meddelandets-vag")
     try:
         kraver_docker()
         config = compose_config(CHATT)
@@ -948,13 +990,15 @@ def kontroll_15():
         "Datakällan Prometheus fungerar",
         "Dashboarden Nginx har minst två paneler",
         "En panel visar anrop per sekund",
+        "Bild: dashboarden Nginx",
     ])
+    bild(o, 7, o.mapp, "dashboard-nginx")
     try:
         kraver_docker()
         config = compose_config(o.mapp)
         gnamn, graf = hitta_tjanst(config, "grafana/grafana")
         if not graf:
-            o.resten("Lägg till tjänsten grafana med image grafana/grafana.")
+            o.fel(range(1, 7), "Lägg till tjänsten grafana med image grafana/grafana.")
             return o
         o.satt(1, ("3000", 3000) in publicerade(graf), "grafana ska publicera port 3000.")
         anv = grafana_inloggning(graf)
@@ -981,7 +1025,7 @@ def kontroll_15():
                 o.satt(6, any(re.search(r"rate\s*\(\s*nginx_http_requests_total", uttryck(x)) for x in p),
                        "Ingen panel använder rate(nginx_http_requests_total[...]).")
     except Fel as fel:
-        o.resten(str(fel))
+        o.fel(range(1, 7), str(fel))
     return o
 
 
@@ -1003,8 +1047,10 @@ def kontroll_16():
         "Dashboarden Chatten har minst fyra paneler",
         "Slutsatser: alla frågor besvarade",
         f"Slutsatser: minst {MIN_ORD} ord per svar",
+        "Bilder: Grafana under scenario A, B och C",
     ])
     _kontrollera_slutsatser(o)
+    _scenariobilder(o)
     try:
         kraver_docker()
         config = compose_config(o.mapp)
@@ -1083,6 +1129,11 @@ def kontroll_16():
     return o
 
 
+def _scenariobilder(o):
+    saknas = [f for f in (bildfel(o.mapp, f"scenario-{s}") for s in ("a", "b", "c")) if f]
+    o.satt(11, not saknas, " ".join(saknas))
+
+
 def _serverport():
     conf = las_fil(CHATT, "klient", "default.conf") or ""
     m = re.search(r"proxy_pass\s+http://chattserver:(\d+)", conf)
@@ -1095,6 +1146,7 @@ def _kontrollera_slutsatser(o):
     svar = {}
     for i in range(1, len(delar) - 1, 2):
         stycke = re.sub(r"<!--.*?-->", "", delar[i + 1], flags=re.S)
+        stycke = re.sub(r"!\[[^\]]*\]\([^)]*\)", "", stycke)  # bilderna räknas inte som ord
         stycke = "\n".join(r for r in stycke.splitlines() if not r.strip().startswith(">"))
         svar[int(delar[i])] = stycke.strip()
     besvarade = [n for n in range(1, SLUTSATS_FRAGOR + 1) if len(svar.get(n, "").split()) > 0]
@@ -1440,11 +1492,15 @@ def kor(nummer):
     for nr in nummer:
         if not os.path.isdir(os.path.join(ROT, OVNINGAR[nr][0])):
             continue
+        Ovning.senaste = None
         try:
             o = KONTROLLER[nr]()
         except InfraFel as fel:
+            # Docker svarar inte: det som redan är kontrollerat (svar, filer, bilder) gäller ändå,
+            # resten markeras med ⏸ (Kursappen behåller då förra resultatet för dem)
             resultat["avbrutna"][nr] = str(fel)
-            o = Ovning(nr, [])
+            o = Ovning.senaste if Ovning.senaste is not None and Ovning.senaste.nr == nr else Ovning(nr, [])
+            o.resten(f"⏸ {fel}")
         except Exception as fel:  # en bugg i kontrollen ska inte stoppa de andra övningarna
             resultat["avbrutna"][nr] = f"Kontrollen kraschade: {type(fel).__name__}: {fel}"
             o = Ovning(nr, [])
@@ -1459,7 +1515,7 @@ def progression(resultat):
         g, n = per.get(t["nr"], (0, 0))
         per[t["nr"]] = (g + t["ok"], n + 1)
     for nr in resultat.get("avbrutna", {}):
-        per.setdefault(nr, (0, 0))
+        per.setdefault(nr, (0, 0))  # inga uppgifter alls: visas som "bygg"
     g = sum(v[0] for v in per.values())
     n = sum(v[1] for v in per.values())
     return f"{g}/{n} " + " ".join(f"{nr}:{a}/{b}" if b else f"{nr}:bygg" for nr, (a, b) in sorted(per.items()))

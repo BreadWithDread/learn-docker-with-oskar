@@ -77,8 +77,38 @@ Första gången en övning med en ny image kontrolleras tar det längre tid, eft
 | **Svar** | Skriv svaret i övningens `svar.txt`, efter `Fråga N:` på samma rad | `Fråga 3: 255.255.255.192` |
 | **Filer** | Skriv eller ändra filerna som README säger | `Dockerfile`, `compose.yaml`, `chatt/server/server.js` |
 | **Python-funktioner** | Skriv koden i funktionerna, kör `python prova.py` och se `RÄTT` | `natverk.py` i övning 17 |
+| **Bilder** | Ta ett skärmklipp och spara det i övningens mapp `bilder`, med exakt det namn som README säger | `11-chatten/bilder/chattovning-02-websocket.png` |
 
 Kommandon i `svar.txt` skrivs på **en** rad. Räknefrågor: skriv **bara** svaret, utan förklaring.
+
+## Bilder och skärmklipp
+
+Vissa uppgifter ber om en bild: ett skärmklipp eller ett foto av en ritning. Kontrollen ser att bilden finns.
+
+**Var:** i mappen `bilder` i **övningens** mapp, t.ex. `11-chatten/bilder/`. Där finns en `README.md` som listar exakt vilka bilder som ska finnas.
+
+**Namn:** exakt det namn som står i övningen, med **små bokstäver**, **bindestreck** och **utan å, ä, ö och mellanslag**.
+Slutet ska vara `.png` eller `.jpg`.
+
+| Rätt | Fel |
+|---|---|
+| `chattovning-02-websocket.png` | `Skärmbild 2026-12-04 141233.png` |
+| `scenario-a.png` | `Scenario A.PNG` eller `scenario_a.png` |
+
+**Så tar du ett skärmklipp i Windows:**
+
+1. Tryck **Windows + Shift + S** och dra en ruta runt det du vill ha med.
+2. Klicka på notisen som dyker upp nere till höger. **Klippverktyget** öppnas.
+3. Klicka på **Spara** (eller Ctrl + S). Gå till övningens mapp `bilder`, skriv namnet, och välj **PNG**.
+
+Har bilden redan sparats någon annanstans (t.ex. i *Bilder → Skärmbilder*), flytta den i Utforskaren och byt namn med **F2**.
+
+**Foto av en ritning:** fotografera med mobilen, skicka bilden till datorn och spara den som `.jpg` med rätt namn.
+Bilder får vara högst 5 MB.
+
+**Skicka in:** bilderna följer med som vanligt: `git add .`, `git commit` och `git push`.
+
+> Kontrollera i Kursappen att bilden blev grön. Står det *Spara bilden som …*: jämför namnet tecken för tecken.
 
 ## Rättningen
 

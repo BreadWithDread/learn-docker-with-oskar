@@ -328,8 +328,11 @@ class Kontrollerare:
                 r = {"tester": [], "avbrutna": {nr: "Kontrollen kunde inte köras: " + " ".join(ut.strip().splitlines()[-2:])[:300]}}
         gammalt = self.resultat.get(nr, {})
         if nr in r.get("avbrutna", {}):
-            # Docker är inte igång e.d.: behåll senaste resultat, men visa varför
-            self.resultat[nr] = {**gammalt, "avbruten": r["avbrutna"][nr], "tid": time.strftime("%H:%M")}
+            # Docker är inte igång e.d.: det som kunde kontrolleras gäller, resten behåller förra resultatet
+            forra = {x["namn"]: x for x in gammalt.get("tester", [])}
+            tester = [forra.get(x["namn"], x) if x["meddelande"].startswith("⏸") else x for x in r["tester"]]
+            self.resultat[nr] = {**gammalt, "tester": tester or gammalt.get("tester", []),
+                                 "avbruten": r["avbrutna"][nr], "tid": time.strftime("%H:%M")}
         else:
             self.resultat[nr] = {"tester": r["tester"], "avbruten": None, "tid": time.strftime("%H:%M"), "signatur": sig}
         skriv_json(self.CACHE, self.resultat)
