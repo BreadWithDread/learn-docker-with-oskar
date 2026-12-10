@@ -1,0 +1,1 @@
+Det är Dockers egna DNS Server som översätter namnet på containern, i detta fall chattserver, till en IP adress.

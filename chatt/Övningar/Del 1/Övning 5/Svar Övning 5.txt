@@ -1,0 +1,1 @@
+Servern skall automatiskt ladda om sidorna åt användaren så den återkopplar anslutningen direkt när servern startar igen.
