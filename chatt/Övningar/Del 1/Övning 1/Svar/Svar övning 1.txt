@@ -1,0 +1,1 @@
+chattserver har inte en portmappning i "docker compose ps" eftersom chattservern endast behöver nås internt av klienterna, och portmappning behövs endast om containern ska nås utifrån docker nätverket.

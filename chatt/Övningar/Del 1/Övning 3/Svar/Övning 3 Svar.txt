@@ -1,0 +1,3 @@
+Raden i "default.conf" som skickar vidare trafiken från klienten till servern är "proxy_pass http://chattserver:3000;"
+
+Dockerfile i klient kopierar filen från nginx med raden "COPY index.html /usr/share/nginx/html/index.html" och sätter den i containern.
