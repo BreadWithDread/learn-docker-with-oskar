@@ -1,0 +1,1 @@
+Om servern var publicerad som default hade vem som helst kunnat ansluta till den, och eftersom det här är en localhost som inte är encrypted mm så kan den som ansluter kunna leta runt i vår dator och ändra saker.
