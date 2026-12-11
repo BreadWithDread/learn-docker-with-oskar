@@ -1,0 +1,1 @@
+Klient1 kan inte bli kallad i det andra tillfället eftersom den ligger utanför nätverket, alltså kallar man på något som inte svarar.
