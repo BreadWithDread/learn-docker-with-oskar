@@ -1,0 +1,1 @@
+Mängden som en container använder är hur många resurser den just nu använder, att sätta en gräns säkerställer att den inte går upp och använder alldeles för mycket resurser från datorn, vilket kan leda till att datorn kraschar.

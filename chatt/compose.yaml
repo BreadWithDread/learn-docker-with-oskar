@@ -5,6 +5,9 @@ services:
     build: ./server
     networks:
       - chatt-nat
+    mem_limit: 64m
+    cpus: "0.5"
+    
   klient1:
     build: ./klient
     ports:
@@ -13,6 +16,7 @@ services:
       - ./klient:/usr/share/nginx/html:ro
     networks:
       - chatt-nat
+
   klient2:
     build: ./klient
     ports:
