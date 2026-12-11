@@ -2,7 +2,8 @@
 
   - bevakar elevens filer och kör kontrollerna för den övning som ändrats
   - visar resultatet på http://localhost:5283 och uppdateras av sig själv
-  - hittar lärarpanelen i klassrummet, skickar progressionen dit och tar emot exit tickets
+  - visar kursens innehåll (README, guider och övningar) så att det är lätt att läsa och hitta
+  - är bara elevens egen: den skickar ingenting till läraren (läraren ser det som är pushat till GitHub)
   - sparar (commit) och pushar elevens arbete av sig själv, så att autorättningen och läraren
     ser progressionen utan att eleven behöver komma ihåg att pusha
 
@@ -33,6 +34,7 @@ import sys
 import threading
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 import subprocess
 import uuid
@@ -737,9 +739,16 @@ class Webb(BaseHTTPRequestHandler):
 
     def do_GET(self):
         vag = self.path.split("?")[0]
+        if vag == "/api/innehall":
+            return self.svara(200, innehall())
+        if vag.startswith("/fil/"):
+            return self.skicka_fil(urllib.parse.unquote(vag[len("/fil/"):]))
         if vag == "/":
             with open(os.path.join(APPMAPP, "sidor", "index.html"), "rb") as f:
                 return self.svara(200, f.read(), "text/html; charset=utf-8")
+        if vag == "/markdown.js":
+            with open(os.path.join(APPMAPP, "sidor", "markdown.js"), "rb") as f:
+                return self.svara(200, f.read(), "text/javascript; charset=utf-8")
         if vag == "/api/status":
             return self.svara(200, KONTROLL.status())
         if vag == "/api/larare":
@@ -776,6 +785,17 @@ class Webb(BaseHTTPRequestHandler):
             threading.Thread(target=lambda: (time.sleep(0.3), os._exit(0)), daemon=True).start()
             return
         self.svara(404, {"fel": "finns inte"})
+
+    def skicka_fil(self, relativ):
+        """Läsning i appen: markdown, text och bilder från repot (inte .git eller filer utanför repot)."""
+        fil = os.path.realpath(os.path.join(KURS, relativ))
+        ext = os.path.splitext(fil)[1].lower()
+        typ = FILTYPER.get(ext) if ext or os.path.basename(fil).startswith("Dockerfile") else None
+        if (typ is None or not fil.startswith(os.path.realpath(KURS) + os.sep)
+                or os.sep + ".git" + os.sep in fil or not os.path.isfile(fil)):
+            return self.svara(404, {"fel": "finns inte"})
+        with open(fil, "rb") as f:
+            return self.svara(200, f.read(), typ)
 
     def handelser(self):
         self.send_response(200)
@@ -821,6 +841,52 @@ def autostart():
                        env=dict(os.environ, KA_FIL=fil, KA_PY=pythonw, KA_APP=app, KA_KURS=KURS), **DOLT)
     except (OSError, subprocess.TimeoutExpired):
         pass
+
+
+FILTYPER = {".md": "text/markdown; charset=utf-8", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg",
+            ".gif": "image/gif", ".webp": "image/webp", ".svg": "image/svg+xml",
+            **{e: "text/plain; charset=utf-8" for e in (".txt", ".py", ".yaml", ".yml", ".conf", ".json", ".js", ".html",
+                                                        ".css", ".sh", ".cmd", ".ps1", ".ini", ".toml", "")}}
+
+
+def rubrik(fil, standard):
+    """Första raden som börjar med '# ' i en markdown-fil."""
+    try:
+        with open(fil, encoding="utf-8", errors="replace") as f:
+            for rad in f:
+                if rad.startswith("# "):
+                    return rad[2:].strip()
+    except OSError:
+        pass
+    return standard
+
+
+def innehall():
+    """Kursens innehåll för läsningen i appen: README, guider och övningar i ordning."""
+    guider = []
+    gmapp = os.path.join(KURS, "guider")
+    if os.path.isdir(gmapp):
+        # Samma ordning som i guider/README.md, resten i bokstavsordning
+        try:
+            with open(os.path.join(gmapp, "README.md"), encoding="utf-8") as f:
+                ordning = re.findall(r"\(([\w-]+\.md)\)", f.read())
+        except OSError:
+            ordning = []
+        for namn in sorted(os.listdir(gmapp), key=lambda n: (ordning.index(n) if n in ordning else 999, n)):
+            if namn.endswith(".md") and namn != "README.md":
+                guider.append({"fil": f"guider/{namn}", "titel": rubrik(os.path.join(gmapp, namn), namn[:-3])})
+    ovningar = []
+    for nr, mapp, namn in KONTROLL.ovningar():
+        readme = f"{mapp}/README.md"
+        ovningar.append({"nr": nr, "mapp": mapp, "namn": namn,
+                         "readme": readme if os.path.isfile(os.path.join(KURS, readme)) else None})
+    extra = []
+    if os.path.isfile(os.path.join(KURS, "chatt", "README.md")):
+        extra.append({"fil": "chatt/README.md", "titel": "Chatten (övningarna i chatt/)"})
+    for fil in ("COMMANDS.md",):
+        if os.path.isfile(os.path.join(KURS, fil)):
+            extra.append({"fil": fil, "titel": rubrik(os.path.join(KURS, fil), fil)})
+    return {"readme": "README.md", "guider": guider, "ovningar": ovningar, "extra": extra}
 
 
 def redan_igang():
@@ -872,7 +938,6 @@ def main():
     print("Låt det här fönstret vara öppet. Stäng det för att avsluta appen.")
     threading.Thread(target=KONTROLL.arbeta, daemon=True).start()
     threading.Thread(target=bevaka, daemon=True).start()
-    threading.Thread(target=LARARE.loop, daemon=True).start()
     if not I_DOCKER:
         threading.Thread(target=AUTOPUSH.loop, daemon=True).start()
         threading.Thread(target=autostart, daemon=True).start()
@@ -882,6 +947,10 @@ def main():
     if "--inte-oppna" not in sys.argv and not I_DOCKER:
         webbrowser.open(adress)
     server.serve_forever()
+    # serve_forever slutar bara när appen startar om: vänta här tills starta_om har startat den nya versionen,
+    # annars avslutas programmet (och containern) innan dess
+    while True:
+        time.sleep(60)
 
 
 if __name__ == "__main__":

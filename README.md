@@ -78,8 +78,8 @@ Första gången tar det någon minut: den startar Docker Desktop om det behövs 
 Det enda som behövs är Docker Desktop och git, ingen Python. Då får du programmet **Kursappen Docker** i Start-menyn och på skrivbordet,
 och den öppnas på **http://localhost:5283**.
 
-Kursappen kontrollerar dina övningar **varje gång du sparar**, hittar lärarpanelen i klassrummet av sig själv
-och tar emot lärarens exit tickets. Låt den vara igång under lektionen. Klicka på **⚙ Inställningar** och skriv ditt namn.
+Kursappen kontrollerar dina övningar **varje gång du sparar** och visar hur du ligger till. Där läser du också
+README, guiderna och övningarna, med en meny och sökning. Kursappen är din egen: den skickar inget till läraren.
 
 **Kursappen sparar och pushar åt dig.** När du har sparat och varit stilla en och en halv minut gör den en commit
 (`Autosparat av Kursappen …`) och pushar till din fork, högst var fjärde minut. Då rättas ditt arbete och läraren ser din
@@ -112,7 +112,6 @@ code .
 | Kursappen öppnas inte | Starta den med `.\dashboard.cmd`. Då syns ett fönster med felet |
 | Grönt i Kursappen men rött på GitHub | Har du sparat alla filer och gjort `git add .` innan commit? Kör `git status` |
 | Kursappen säger *Docker svarar inte* | Starta Docker Desktop. Kursappen fortsätter av sig själv |
-| Kursappen hittar inte lärarpanelen | Klicka på **⚙ Inställningar** och skriv in adressen som läraren visar |
 | `port is already allocated` | En annan container använder porten: `docker ps`, sedan `docker rm -f NAMN` |
 | Annat | [Felsökning](guider/felsokning.md), fråga en kompis, räck upp handen |
 

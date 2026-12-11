@@ -10,7 +10,7 @@
 #  så det enda som behövs är Docker Desktop och git. Ingen Python på datorn.
 #  När läraren uppdaterar appen startar den om av sig själv.
 #  verktyg\bakgrund.ps1 startar med Windows: håller containern igång, pushar
-#  ditt arbete och hittar lärarpanelen i klassrummet.
+#  ditt arbete. Kursappen är bara din egen: den skickar inget till läraren.
 # =========================================================================
 param([switch]$Avinstallera)
 
