@@ -22,6 +22,8 @@ $genvagar = @(
     (Join-Path ([Environment]::GetFolderPath('Programs')) "$namn.lnk"),
     (Join-Path ([Environment]::GetFolderPath('Desktop')) "$namn.lnk")
 )
+# Startar med Windows (utan att öppna webbläsaren), så att arbetet pushas av sig själv
+$autostart = Join-Path ([Environment]::GetFolderPath('Startup')) "$namn.lnk"
 
 function Stoppa-App {
     try {
@@ -36,7 +38,7 @@ function Stoppa-App {
 Write-Host ""
 if ($Avinstallera) {
     Stoppa-App
-    $genvagar | Where-Object { Test-Path $_ } | Remove-Item
+    ($genvagar + $autostart) | Where-Object { Test-Path $_ } | Remove-Item
     $pyMapp = Join-Path $env:LOCALAPPDATA 'KursappenDocker\python'
     $anvandarPath = [Environment]::GetEnvironmentVariable('Path', 'User')
     if ($anvandarPath) {
@@ -118,8 +120,15 @@ foreach ($fil in $genvagar) {
     $genvag.Description = 'Kursappen: din progression i Docker-kursen'
     $genvag.Save()
 }
+$genvag = $skal.CreateShortcut($autostart)
+$genvag.TargetPath = $pythonw
+$genvag.Arguments = "`"$app`" --inte-oppna"
+$genvag.WorkingDirectory = $repo
+$genvag.Description = 'Kursappen startar med Windows och pushar ditt arbete av sig själv'
+$genvag.Save()
 
 Write-Host ""
-Write-Host "Klart! $namn finns nu i Start-menyn och på skrivbordet." -ForegroundColor Green
+Write-Host "Klart! $namn finns nu i Start-menyn och på skrivbordet, och startar med Windows." -ForegroundColor Green
+Write-Host "Den sparar och pushar ditt arbete av sig själv, så att läraren ser din progression."
 Write-Host "Startar $namn ..."
 Start-Process -FilePath $pythonw -ArgumentList "`"$app`"" -WorkingDirectory $repo

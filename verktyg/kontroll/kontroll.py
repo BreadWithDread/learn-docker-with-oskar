@@ -426,10 +426,12 @@ def kontroll_08():
         with Miljo("08") as m:
             tagg = m.bygg(o.mapp)
             kod, ut = docker("run", "--rm", "--label", "kursappen.kontroll=1", tagg, "nginx", "-t", timeout=60)
-            o.satt(1, kod == 0, "nginx -t hittade fel: " + sista_rad(ut))
             if kod != 0:
+                o.satt(1, False, "nginx -t hittade fel: " + sista_rad(ut))
                 o.resten("Rätta felet i default.conf först (uppgift 1).")
                 return o
+            # Mallen är redan giltig: uppgift 1 räknas först när något av det nya fungerar.
+            o.satt(1, False, "Konfigurationen är giltig, men inget av det nya fungerar än. Börja med /health.")
             namn = m.kor(tagg, alias="webb")
             vard = f"http://{m.adress(namn, 'webb')}"
             vanta(lambda: hamta(vard + "/").status, 20)
@@ -448,6 +450,8 @@ def kontroll_08():
                    f"Svaret var {r.status}, men inte din html/404.html. Behövs error_page?")
             r = hamta(vard + "/")
             o.satt(6, r.huvud.get("x-kurs", "").strip() == "docker", "Svaret saknar headern X-Kurs: docker.")
+            if any(o.resultat[i][0] for i in range(2, 7)):
+                o.satt(1, True)
     except Fel as fel:
         o.resten(str(fel))
     return o
