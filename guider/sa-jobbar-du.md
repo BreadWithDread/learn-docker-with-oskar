@@ -45,7 +45,7 @@ Mer om varför: [Git och GitHub](git-och-github.md).
 - tar emot lärarens **exit tickets** (korta quiz)
 
 Installera den en gång med **`installera.cmd`** i repomappen. Sedan startar du **Kursappen Docker** från Start-menyn,
-och den öppnas på **http://localhost:5283**. Den behöver Docker Desktop. Python hämtar `installera.cmd` åt dig.
+och den öppnas på **http://localhost:5283**. Den körs i Docker, så den behöver bara Docker Desktop.
 När läraren uppdaterar Kursappen (och du har hämtat med `git pull`) startar den om av sig själv.
 
 > När Kursappen kontrollerar en övning startar den **egna, tillfälliga kopior** av dina containrar, utan portar och med andra namn.
