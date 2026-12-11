@@ -1,0 +1,1 @@
+Vi väntar några sekunder eftersom om vi inte väntar kan vi överbelasta systemet med att starta för många processer samtidigt.
