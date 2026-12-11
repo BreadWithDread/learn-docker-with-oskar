@@ -19,7 +19,7 @@
 
             ws.onmessage = (e) => {
                 const rad = document.createElement('div');
-                rad.textContent = e.data;
+                rad.textContent = new Date().toLocaleTimeString('sv-SE') + ' ' + e.data;
                 logg.append(rad);
                 logg.scrollTop = logg.scrollHeight;
             };
