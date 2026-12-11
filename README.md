@@ -227,11 +227,14 @@ git log --oneline HEAD..upstream/main
 .\uppdatera.cmd
 ```
 
-**Saknar du `uppdatera.cmd`?** Då är ditt repo för gammalt. Öppna
-[uppdatera-forsta-gangen.cmd](https://github.com/OskarRayFrayssinet/learn-docker-with-oskar/blob/main/uppdatera-forsta-gangen.cmd)
-på GitHub, klicka på **Download raw file** (pilen nedåt) och dubbelklicka på filen. Säger Windows *Windows skyddade datorn*:
-klicka **Mer information** och **Kör ändå**. Filen hittar din repomapp, sparar ditt arbete, hämtar lärarens version och
-installerar Kursappen. Sedan räcker `uppdatera.cmd`.
+**Saknar du `uppdatera.cmd`?** Då är ditt repo från kursens början. Kör en gång i PowerShell, i repomappen:
+
+```powershell
+git add -A; git commit -qm "Mitt arbete"; git pull --no-rebase --no-edit -X ours https://github.com/OskarRayFrayssinet/learn-docker-with-oskar.git main; .\installera.cmd
+```
+
+Sedan räcker det att dubbelklicka på `uppdatera.cmd` eller `installera.cmd`. Båda sparar ditt arbete, hämtar lärarens
+senaste version och installerar Kursappen om det behövs.
 
 Skriptet sparar ditt arbete (commit), hämtar lärarens ändringar, slår ihop och pushar. Har både du och läraren ändrat
 samma rader, t.ex. i `svar.txt` eller `slutsatser.md`, **behålls dina rader**, så det blir aldrig `CONFLICT`.

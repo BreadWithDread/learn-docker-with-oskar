@@ -159,7 +159,7 @@ function Autopush {
             if ($LASTEXITCODE -ne 0) { KorGit merge --abort | Out-Null; return Skriv-Lage 'fel' 'Lärarens uppdatering gick inte att slå ihop. Dubbelklicka på uppdatera.cmd.' }
         }
         # Lärarens filer ska vara exakt lärarens version (en sammanslagning kan annars ge en blandning)
-        $lararensFiler = @('verktyg', '.github', 'guider', 'README.md', 'COMMANDS.md', 'installera.cmd', 'avinstallera.cmd', 'dashboard.cmd', 'dashboard.sh', 'testa.cmd', 'testa.sh', 'uppdatera.cmd', 'uppdatera.sh', 'uppdatera-forsta-gangen.cmd', '.gitattributes', '.gitignore', ':(glob)*/README.md', ':(glob)*/bilder/README.md')
+        $lararensFiler = @('verktyg', '.github', 'guider', 'README.md', 'COMMANDS.md', 'installera.cmd', 'avinstallera.cmd', 'dashboard.cmd', 'dashboard.sh', 'testa.cmd', 'testa.sh', 'uppdatera.cmd', 'uppdatera.sh', '.gitattributes', '.gitignore', ':(glob)*/README.md', ':(glob)*/bilder/README.md')
         KorGit checkout "upstream/$gren" -- @lararensFiler | Out-Null
         KorGit add -A -- @lararensFiler | Out-Null
         KorGit diff --cached --quiet | Out-Null

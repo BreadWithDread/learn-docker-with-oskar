@@ -432,7 +432,7 @@ def bevaka():
 # Filer som läraren äger: efter en hämtning är de alltid exakt lärarens version (elevens svar och kod rörs inte)
 LARARENS_FILER = ["verktyg", ".github", "guider", "README.md", "COMMANDS.md", "installera.cmd", "avinstallera.cmd",
                   "dashboard.cmd", "dashboard.sh", "testa.cmd", "testa.sh", "uppdatera.cmd", "uppdatera.sh",
-                  "uppdatera-forsta-gangen.cmd", ".gitattributes", ".gitignore", ":(glob)*/README.md", ":(glob)*/bilder/README.md"]
+                  ".gitattributes", ".gitignore", ":(glob)*/README.md", ":(glob)*/bilder/README.md"]
 
 
 class Autopush:

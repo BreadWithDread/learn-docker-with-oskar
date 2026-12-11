@@ -12,7 +12,7 @@
 #  verktyg\bakgrund.ps1 startar med Windows: håller containern igång, pushar
 #  ditt arbete. Kursappen är bara din egen: den skickar inget till läraren.
 # =========================================================================
-param([switch]$Avinstallera)
+param([switch]$Avinstallera, [switch]$BaraInstallera)
 
 # Continue: felen från docker kontrolleras med $LASTEXITCODE i stället
 $ErrorActionPreference = 'Continue'
@@ -49,6 +49,13 @@ if ($Avinstallera) {
     if (Test-Path $pyMapp) { Remove-Item $pyMapp -Recurse -Force }
     Write-Host "$namn är avinstallerad. Dina filer och commits påverkas inte." -ForegroundColor Green
     exit 0
+}
+
+# 0. Först: spara ditt arbete, hämta lärarens senaste version och se till att lärarens filer är hela.
+#    uppdatera.ps1 gör det och startar sedan den här filen igen med -BaraInstallera.
+if (-not $BaraInstallera -and (Test-Path (Join-Path $repo '.git'))) {
+    & $powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot 'uppdatera.ps1') -Installera
+    exit $LASTEXITCODE
 }
 
 # 1. Git och Docker
