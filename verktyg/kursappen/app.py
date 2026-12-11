@@ -429,6 +429,12 @@ def bevaka():
 
 # --------------------------------------------------------------------------- autopush
 
+# Filer som läraren äger: efter en hämtning är de alltid exakt lärarens version (elevens svar och kod rörs inte)
+LARARENS_FILER = ["verktyg", ".github", "guider", "README.md", "COMMANDS.md", "installera.cmd", "avinstallera.cmd",
+                  "dashboard.cmd", "dashboard.sh", "testa.cmd", "testa.sh", "uppdatera.cmd", "uppdatera.sh",
+                  "uppdatera-forsta-gangen.cmd", ".gitattributes", ".gitignore", ":(glob)*/README.md", ":(glob)*/bilder/README.md"]
+
+
 class Autopush:
     """Committar och pushar elevens arbete av sig själv till elevens fork.
 
@@ -561,6 +567,11 @@ class Autopush:
                 self.git("merge", "--abort")
                 self.satt("fel", "Lärarens uppdatering gick inte att slå ihop. Kör uppdatera.cmd.")
                 return False
+        # Lärarens filer ska vara exakt lärarens version (en sammanslagning kan annars ge en blandning)
+        self.git("checkout", f"upstream/{gren}", "--", *LARARENS_FILER)
+        self.git("add", "-A", "--", *LARARENS_FILER)
+        if self.git("diff", "--cached", "--quiet")[0] != 0:
+            self.git("commit", "-q", "-m", "Lärarens filer som läraren har dem")
         print("autopush: hämtade lärarens uppdatering")
         return True
 

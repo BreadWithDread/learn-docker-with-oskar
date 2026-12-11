@@ -75,6 +75,20 @@ if ([int]$nya -eq 0) {
     Write-Host "Klart."
 }
 
+# Lärarens filer (verktyg, guider, README, skript) ska alltid vara exakt lärarens version.
+# Annars kan en sammanslagning ge en blandning som inte fungerar. Dina svar och din kod rörs inte.
+Steg "Kontrollerar lärarens filer"
+$lararensFiler = @('verktyg', '.github', 'guider', 'README.md', 'COMMANDS.md', 'installera.cmd', 'avinstallera.cmd', 'dashboard.cmd', 'dashboard.sh', 'testa.cmd', 'testa.sh', 'uppdatera.cmd', 'uppdatera.sh', 'uppdatera-forsta-gangen.cmd', '.gitattributes', '.gitignore', ':(glob)*/README.md', ':(glob)*/bilder/README.md')
+git checkout upstream/main -- @lararensFiler 2>$null
+git add -A -- @lararensFiler 2>$null
+git diff --cached --quiet
+if ($LASTEXITCODE -ne 0) {
+    git commit -q -m "Lärarens filer som läraren har dem"
+    Write-Host "Lärarens filer är återställda."
+} else {
+    Write-Host "Alla lärarens filer stämmer."
+}
+
 Steg "Skickar till din fork (push)"
 git push -q origin HEAD
 if ($LASTEXITCODE -ne 0) {

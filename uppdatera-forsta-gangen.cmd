@@ -51,6 +51,13 @@ if errorlevel 1 (
 )
 git remote get-url upstream >nul 2>nul || git remote add upstream "%LARARE%"
 
+echo == Kontrollerar lararens filer
+rem Lararens filer (verktyg, guider, README, skript) ska vara exakt lararens version. Dina svar och din kod rors inte.
+set FILER=verktyg .github guider README.md COMMANDS.md installera.cmd avinstallera.cmd dashboard.cmd dashboard.sh testa.cmd testa.sh uppdatera.cmd uppdatera.sh uppdatera-forsta-gangen.cmd .gitattributes .gitignore ":(glob)*/README.md" ":(glob)*/bilder/README.md"
+git checkout FETCH_HEAD -- %FILER%
+git add -A -- %FILER%
+git diff --cached --quiet || git commit -q -m "Lararens filer som lararen har dem"
+
 echo == Skickar till din fork
 git push -q origin HEAD
 
