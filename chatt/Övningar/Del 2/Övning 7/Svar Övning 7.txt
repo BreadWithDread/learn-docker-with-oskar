@@ -1,0 +1,2 @@
+Eftersom vi skapade två nya containers till vardera ny klient version där vi gav dem en unik port var.
+Om man hoppar över --network chatt_default kommer containrarna inte vara uppkopplade till docker nätverket och därmed kommer meddelanden man skickar inte visas.
