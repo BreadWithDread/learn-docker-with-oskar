@@ -1,0 +1,2 @@
+Den andra enheten lyckades ta sig in i docker nätverket och blev utstängd när man bytte i .yaml filen från "8081:80" till "127.0.0.1:8081:80".
+Vägen som trafiken tar är genom värddatorns egna nätverkslager innan den kommer till containern, alltså går det: Tims dator -> min dator -> containern.
