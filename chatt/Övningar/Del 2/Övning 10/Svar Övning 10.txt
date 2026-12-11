@@ -1,0 +1,5 @@
+Skillnaden mellan COPY och volumes
+	COPY: kopierar bara in information i filen och behöver startas om för att ändringen ska visas.
+	volumes: kopplar in data medan när containern startas och körs
+
+volumes passar bäst om man inte kan starta om nätverket för att visa ändringen, alltså när det är i drift, och COPY funkar bra om man kan  starta om när man utvecklar den.

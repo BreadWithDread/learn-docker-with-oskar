@@ -5,6 +5,8 @@ services:
     build: ./klient
     ports:
       - "8081:80"
+    volumes:
+      - ./klient:/usr/share/nginx/html:ro
   klient2:
     build: ./klient
     ports:
