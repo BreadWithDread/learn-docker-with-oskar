@@ -1,17 +1,29 @@
 services:
   chattserver:
     build: ./server
+    networks:
+      - chatt-nat
   klient1:
     build: ./klient
     ports:
       - "8081:80"
     volumes:
       - ./klient:/usr/share/nginx/html:ro
+    networks:
+      - chatt-nat
   klient2:
     build: ./klient
     ports:
       - "8082:80"
+    networks:
+      - chatt-nat
+
   klient3:
     build: ./klient
     ports:
       - "8083:80"
+    networks:
+      - chatt-nat
+
+networks:
+  chatt-nat:

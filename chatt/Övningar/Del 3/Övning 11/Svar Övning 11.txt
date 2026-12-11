@@ -1,0 +1,1 @@
+Eftersom om man ändrar namnet på nätverket ser man till att det inte ändrar namn av sig själv, så man alltid kommer in på rätt.
