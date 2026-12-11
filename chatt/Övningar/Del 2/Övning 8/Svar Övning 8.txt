@@ -1,0 +1,1 @@
+Alla klienter är som båtar i en hamn, varje båt kan inte parkera på samma ställe men kan fortfarande parkera i samma hamn, ungefär likadant fungerar klienterna.
