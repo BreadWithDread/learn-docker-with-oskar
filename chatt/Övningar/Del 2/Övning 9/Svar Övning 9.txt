@@ -1,0 +1,6 @@
+Rad 2 "const wss = new WebSocketServer({ port: 4000 });" i "server.js" säger åt servern vilken port den ska använda, 
+Rad 6 "proxy_pass http://chattserver:4000;" i "default.conf" skickar trafiken till servern, alltså chattserver på porten man valt, om man inte ändrar det numret till ett matchande nummer kommer klienterna fortsätta skicka till server på port 3000, även om det inte finns någon.
+
+2026/12/11 09:18:46 [error] 30#30: *3 connect() failed (111: Connection refused) while connecting to upstream, client: 172.18.0.1, server: , request: "GET /ws HTTP/1.1", upstream: "http://172.18.0.3:3000/ws", host: "localhost:8082"
+
+Detta fel meddelande kan man se i "Docker compose logs" där man ser logs för alla containers man har igång
